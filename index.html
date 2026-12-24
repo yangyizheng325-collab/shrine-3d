@@ -2,7 +2,16 @@
 <style>body{margin:0;background:#abcddd;color:ivory;font:14px "Microsoft Yahei";overflow:hidden}canvas{display:block;touch-action:none}header,footer{position:absolute;pointer-events:none;text-shadow:0 2px 6px #132328}header{top:5%;left:4%;border-left:4px solid #de5739;padding-left:16px;letter-spacing:5px;font: bold 26px serif}small{display:block;font:11px sans-serif;letter-spacing:4px;margin-top:7px}footer{bottom:4%;left:50%;transform:translateX(-50%);background:#14232ccd;padding:11px 21px;border-radius:24px;white-space:nowrap;letter-spacing:1px}</style>
 <div id="notice" style="position:absolute;top:50%;width:100%;text-align:center">正在加载山间参道… 如画面未出现，请用支持 WebGL 的 Edge 或 Chrome 打开并启用硬件加速。</div>
 <style>aside{position:absolute;top:5%;right:3%;background:#132127c9;border-radius:14px;padding:6px;color:white}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:8px 12px;border-radius:10px}button:hover,button.active{background:#ffe6bc;color:#322319}footer{font-size:13px;max-width:94vw;white-space:normal;line-height:1.8;text-align:center}#info{position:absolute;left:4%;bottom:13%;background:#102025bd;padding:10px 15px;border-radius:9px}body.clean :is(header,footer,aside,#info){display:none}</style>
-<header>花见山<small>三峰巡游　/　13</small></header><aside><div id="time"></div><div id="weather"></div><div id="jump"></div><div id="views"></div><div id="floors"></div></aside><div id="info"></div>
+<header>花见山<small>三峰巡游　/　14</small></header><aside><div id="time"></div><div id="weather"></div><div id="jump"></div><div id="views"></div><div id="floors"></div></aside><div id="info"></div>
+<style>
+#guide,#welcome{position:absolute;left:50%;transform:translateX(-50%);width:min(490px,85vw);color:#fff9eb;background:#142629ed;border:1px solid #ffffff25;border-radius:16px;box-shadow:0 9px 34px #10212244;line-height:1.8;padding:15px 20px;z-index:3}
+#welcome{top:23%;pointer-events:none;text-align:center;font-size:15px}#welcome b{font: bold 23px/2 serif;letter-spacing:3px;color:#ffdfaa}
+#guide{bottom:5%;display:none}#guide div{display:flex;align-items:center;gap:12px}#pct{margin-left:auto;color:#ffdfa8}#guide button{background:#f9e6c9;color:#302719;padding:4px 13px}#guide small{color:#d1deda;letter-spacing:0;font:13px/1.65 sans-serif}#guide em{display:block;height:4px;background:#ffffff30;margin:10px 0;border-radius:5px}#bar{display:block;height:100%;background:#ffbf86;border-radius:5px}
+body.first #guide{display:block}body.first :is(#jump,#views,#floors,footer,#info){display:none}
+@media(max-width:620px){body.first aside{top:10px;right:8px}body.first header{display:none}#welcome{top:27%}}
+</style>
+<section id="welcome" hidden><b>好久不见，欢迎回到花见山</b><br>第一次来，先一起走过这条参道吧。<br>从山脚到神社二楼约需 4 分钟，沿途可以拖动视角。<br>抵达后即可自由行走、飞行和跳转地点。</section>
+<section id="guide"><div><span id="phase"></span><span id="pct"></span><button id="pause">暂停</button></div><em><i id="bar"></i></em><small>拖动环顾 · P 暂停或继续 · 抵达神社二楼后解锁自由探索</small></section>
 <footer>WASD 行走 · 拖动环顾 · Shift 加速 · 空格跳跃 · F 飞行 · 飞行时空格升 / Q 降 · R 起点 · H 隐藏</footer>
 <script type=module>
 /* Three.js MIT License
@@ -457,17 +466,70 @@ function light(i){hour=i;uni.storm.value=+wet;glows.visible=wet||i!==1;let [a,h,
 function shadow(){sun.target.position.copy(c.position);sun.position.copy(c.position).addScaledVector(uni.dir.value,210);r.shadowMap.needsUpdate=true}
 let keys={},yaw,pitch,x,z,y,fly,v=0,t=0,last=performance.now(),auto=false,idx=0;
 function floorAt(x,z){let deck=surface(x,z);if(deck!==undefined)return deck;let {p,d}=near(x,z);return d<3.04?p.y+.04:max(.7,ground(x,z))}
-function go(i){auto=false;v=0;y=(i===10||i===13||i===14)?F2+1.85:i===11?F3+1.85:F1+1.85;fly=i===4||i===9||i===15;[x,z,yaw,pitch]=[[154,276,.025,.315],[154,-23,1.17,-.05],[0,-49,0,.18],[0,-165,0,.51],[68,158,0,-.73],[22,-173,Math.PI+.48,-.31],[-54,-56,Math.PI,.04],[-28,-27,2.11,.025],[0,-202,0,.07],[56,-133,.54,-.18],[0,-263,Math.PI,.03],[0,-219,0,.04],[-6,-238.6,0,.38],[16,-224,-2.64,.015],[22.91,-204,Math.PI,-.16],[128,-24,-1.1,-.42]][i];y=fly?(i===9?181:i===15?210:360):floorAt(x,z)+1.85;c.position.set(x,y,z);shadow()}
+function go(i){if(locked&&i!==0)return;auto=false;v=0;y=(i===10||i===13||i===14)?F2+1.85:i===11?F3+1.85:F1+1.85;fly=i===4||i===9||i===15;[x,z,yaw,pitch]=[[154,276,.025,.315],[154,-23,1.17,-.05],[0,-49,0,.18],[0,-165,0,.51],[68,158,0,-.73],[22,-173,Math.PI+.48,-.31],[-54,-56,Math.PI,.04],[-28,-27,2.11,.025],[0,-202,0,.07],[56,-133,.54,-.18],[0,-263,Math.PI,.03],[0,-219,0,.04],[-6,-238.6,0,.38],[16,-224,-2.64,.015],[22.91,-204,Math.PI,-.16],[128,-24,-1.1,-.42]][i];y=fly?(i===9?181:i===15?210:360):floorAt(x,z)+1.85;c.position.set(x,y,z);shadow()}
 function buttons(id,items,fn){items.forEach((a,i)=>{let e=document.createElement('button');e.textContent=a;e.onclick=()=>{fn(i);e.blur()};el(id).append(e)})}
 function weather(i){wet=!!i;Array.from(el('weather').children).forEach((v,j)=>v.classList.toggle('active',i===j));light(hour)}
-buttons('weather',['晴天','下雨'],weather);buttons('time',times,light);buttons('jump',['山脚','C 山','B 山','A 山','俯瞰','望远'],go);buttons('views',['游廊','喷泉','殿内','神社全景'],i=>go(i+6));buttons('floors',['二楼','三楼仓库','楼梯口','和室','阳台'],i=>go(i+10));buttons("views",["C 山远眺"],()=>go(15));go(9);weather(0);
-onkeydown=e=>{keys[e.code]=1;if(e.repeat)return;if(e.code=='KeyF'){fly=!fly;auto=false;v=0}if(e.code=='KeyH')document.body.classList.toggle('clean');if(e.code=='KeyR')go(0);if(e.code=='KeyP'){if(auto)auto=false;else{idx=fly?0:(near(x,z).p?.i||0);if(idx>=N-1)idx=0;y=road[idx].y+1.85;fly=false;auto=true}}if(e.code=='Space'&&!fly&&y<=floorAt(x,z)+1.91)v=6;if(/^Digit[1-4]$/.test(e.code))light(+e.code.slice(-1)-1)};
-onkeyup=e=>keys[e.code]=0;onblur=()=>keys={};r.domElement.onpointermove=e=>{if(e.buttons){auto=false;yaw-=e.movementX*.004;pitch=clamp(pitch-e.movementY*.004,-1.5,1.5)}};
-function frame(now){let dt=min(.05,(now-last)/1000);last=now;t+=dt;flow(t);let f=(keys.KeyW||0)-(keys.KeyS||0),a=(keys.KeyD||0)-(keys.KeyA||0),speed=(fly?23:3.25)*(keys.ShiftLeft?2.6:1)*dt;if(a||f)auto=false;
-if(auto){idx=min(N,idx+speed);let i=Math.floor(idx),p=road[i],q=road[min(N,i+1)],u=road[min(N,i+9)];x=mix(p.x,q.x,idx-i);z=mix(p.z,q.z,idx-i);if(i<N-1)yaw=Math.atan2(x-u.x,z-u.z);pitch=Math.atan2(u.y-p.y,9)*.82+.12+.32*clamp(1-abs(idx-634)/37,0,1);if(idx>=N)auto=false}
+const stamp='hanami.shrine.gate.v1';
+let locked=true,paused=false,elapsed=0,turn=0,tilt=0,held=false,returnIn=0;
+try{locked=localStorage.getItem(stamp)!=='visited'}catch{}
+const walk=road.map(p=>[p.x,p.z,p.y]);
+for(let [X,Q] of [[0,20],[3,18],[16,18],[17,16],[17,-1],[15,-2.6],[7,-2.6],[6,-4],[6,-24.25],[6,-27],[0,-27]]){
+ let [a,b]=walk.at(-1),Z=cz+Q,n=Math.ceil(hypot(X-a,Z-b)*3);
+ for(let j=1;j<=n;j++){
+ let u=mix(a,X,j/n),v=mix(b,Z,j/n);
+ walk.push([u,v,F1+12*clamp((cz-5-v)/19.2,0,1)])
+ }
+}
+let progress=0,dist=[0];
+for(let i=1;i<walk.length;i++)dist.push(dist[i-1]+hypot(walk[i][0]-walk[i-1][0],walk[i][1]-walk[i-1][1]));
+const total=dist.at(-1);
+function along(d){
+ let lo=0,hi=walk.length-1;
+ while(hi-lo>1){let j=(lo+hi)>>1;if(dist[j]<=d)lo=j;else hi=j}
+ let w=clamp((d-dist[lo])/(dist[hi]-dist[lo]),0,1);
+ return walk[lo].map((v,i)=>mix(v,walk[hi][i],w))
+}
+function pauseTour(){paused=!paused;el('pause').textContent=paused?'继续游览':'暂停';el('pause').blur()}
+function finishTour(){
+ locked=false;keys={};v=0;auto=fly=false;y=F2+1.85;pitch=.01;yaw=Math.PI;
+ try{localStorage.setItem(stamp,'visited')}catch{}
+ document.body.classList.remove('first');el('welcome').hidden=false;
+ el('welcome').innerHTML='<b>欢迎回来</b><br>已到神社二楼。现在可以自由行走、飞行，或从右上角选择地点。';
+ setTimeout(()=>el('welcome').hidden=true,7500)
+}
+function tourStep(dt){
+ if(!paused&&!document.hidden){
+ elapsed+=dt;
+ if(elapsed>5)progress=min(total,progress+dt*(progress<dist[N]?3.25:2.55));
+ }
+ let [X,Z,H]=along(progress),[U,V,J]=along(progress+(progress<dist[N]?6:2.8));
+ x=X;z=Z;y=(progress<dist[N]?floorAt(x,z):H)+1.85;v=0;
+ let goal=Math.atan2(X-U,Z-V);
+ if(total-progress<5)goal=Math.PI;
+ let delta=goal-yaw;yaw+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*6));
+ pitch=progress<dist[N]?clamp((J-H)*.11+.09+.27*clamp(1-abs(progress-dist[634])/36,0,1),-.15,.49):.02+.31*clamp((J-H)/1.4,0,1);
+ if(!held&&elapsed>returnIn){turn*=Math.exp(-dt*3);tilt*=Math.exp(-dt*3)}
+ let phase=progress<dist[14]?'山脚入口':progress<dist[300]?'鸟居参道':progress<dist[465]?'C 山 · 登山道':progress<dist[583]?'B 山 · 樱花庭院':progress<dist[641]?'山间拱桥':progress<dist[N]?'A 山 · 神社正门':H>F1?'登上二楼':'一楼 · 绕过屏风';
+ el('welcome').hidden=elapsed>11;
+ el('phase').textContent=(paused?'已暂停 · ':elapsed<5?'即将出发 · ':'自动游览 · ')+phase;
+ el('bar').style.width=progress/total*100+'%';el('pct').textContent=Math.floor(progress/total*100)+'%';
+ if(progress>=total)finishTour()
+}
+el('pause').onclick=pauseTour;
+if(locked){
+ document.body.classList.add('first');el('welcome').hidden=false;
+ r.domElement.onpointerdown=e=>{held=true;r.domElement.setPointerCapture?.(e.pointerId)};
+ r.domElement.onpointerup=r.domElement.onpointercancel=()=>{held=false;returnIn=elapsed+1.4};
+}
+
+buttons('weather',['晴天','下雨'],weather);buttons('time',times,light);buttons('jump',['山脚','C 山','B 山','A 山','俯瞰','望远'],go);buttons('views',['游廊','喷泉','殿内','神社全景'],i=>go(i+6));buttons('floors',['二楼','三楼仓库','楼梯口','和室','阳台'],i=>go(i+10));buttons("views",["C 山远眺"],()=>go(15));go(locked?0:9);weather(0);
+onkeydown=e=>{if(locked){if(e.code==="KeyP"&&!e.repeat)pauseTour();if(/^Digit[1-4]$/.test(e.code))light(+e.code.slice(-1)-1);return}keys[e.code]=1;if(e.repeat)return;if(e.code=='KeyF'){fly=!fly;auto=false;v=0}if(e.code=='KeyH')document.body.classList.toggle('clean');if(e.code=='KeyR')go(0);if(e.code=='KeyP'){if(auto)auto=false;else{idx=fly?0:(near(x,z).p?.i||0);if(idx>=N-1)idx=0;y=road[idx].y+1.85;fly=false;auto=true}}if(e.code=='Space'&&!fly&&y<=floorAt(x,z)+1.91)v=6;if(/^Digit[1-4]$/.test(e.code))light(+e.code.slice(-1)-1)};
+onkeyup=e=>keys[e.code]=0;onblur=()=>keys={};r.domElement.onpointermove=e=>{if(locked){if(e.buttons){turn-=e.movementX*.004;tilt=clamp(tilt-e.movementY*.004,-1.1,1.1)}return}if(e.buttons){auto=false;yaw-=e.movementX*.004;pitch=clamp(pitch-e.movementY*.004,-1.5,1.5)}};
+function frame(now){let prevTime=last;let dt=min(.05,(now-last)/1000);last=now;t+=dt;flow(t);let f=(keys.KeyW||0)-(keys.KeyS||0),a=(keys.KeyD||0)-(keys.KeyA||0),speed=(fly?23:3.25)*(keys.ShiftLeft?2.6:1)*dt;if(a||f)auto=false;
+if(locked){tourStep(min(.16,(now-prevTime)/1000))}else{if(auto){idx=min(N,idx+speed);let i=Math.floor(idx),p=road[i],q=road[min(N,i+1)],u=road[min(N,i+9)];x=mix(p.x,q.x,idx-i);z=mix(p.z,q.z,idx-i);if(i<N-1)yaw=Math.atan2(x-u.x,z-u.z);pitch=Math.atan2(u.y-p.y,9)*.82+.12+.32*clamp(1-abs(idx-634)/37,0,1);if(idx>=N)auto=false}
 else{let k=speed/max(1,hypot(a,f)),X=clamp(x+k*(a*cos(yaw)-f*sin(yaw)),-294,294),Z=clamp(z-k*(f*cos(yaw)+a*sin(yaw)),-294,294);if(fly||(!blocked(X,Z)&&floorAt(X,Z)<y-.64)){x=X;z=Z}}
 let base=floorAt(x,z)+1.85;if(!fly&&v<=0&&y-base<.65&&y>base&&abs(x)<54&&abs(z-cz)<45)y=base;if(fly)y=clamp(y+speed*((keys.Space||0)-(keys.KeyQ||0)),base,490);else{v-=dt*16;y+=v*dt;if(y<=base){y=base;v=0}}
-c.position.set(x,fly?y:mix(c.position.y,y,1-Math.exp(-dt*14)),z);c.rotation.set(pitch,yaw,0,'YXZ');sky.position.copy(c.position);if(c.position.distanceTo(sun.target.position)>26)shadow();
+}c.position.set(x,fly?y:mix(c.position.y,y,1-Math.exp(-dt*14)),z);c.rotation.set(clamp(pitch+(locked?tilt:0),-1.48,1.48),yaw+(locked?turn:0),0,'YXZ');sky.position.copy(c.position);if(c.position.distanceTo(sun.target.position)>26)shadow();
 for(let i=0;i<410;i++){if(i<110){let [u,w,h]=falls[i%11];m.position.set(u,((i*1.39+t*14)%h)*-1+h,w-.65);m.scale.set(.24,1.4,.13)}else{let j=i%2;m.position.set((j?25:154)+sin(i*74)*13+sin(t+i), (j?133:5)+((i*1.58+21-t%21)%21),(j?-66:252)+cos(i*41)*12);m.scale.set(.16,.04,.2)}m.updateMatrix();air.setMatrixAt(i,m.matrix)}air.instanceMatrix.needsUpdate=true;air.count=wet?110:410;precipitation(t);
 let loc=near(x,z),inside=abs(x)<49&&abs(z-cz)<37&&!fly;el('info').textContent=(wet?(y-1.85>=132.99?'降雪':'降雨'):'晴天')+'　'+(auto?'自动游览':fly?'飞行':'步行')+'　海拔 '+round(y-1.85)+' m　'+(inside?(y>F3+1?'三楼 · 仓库':y>F2+1?'二楼 · 四间和室':'一楼 · 绕至屏风后上楼'):loc.d<7?'参道 '+loc.p.i+' / '+N+' m':'山野')+'　P 自动游览 / 停止';
 r.render(s,c);requestAnimationFrame(frame)}frame(last);el('notice').remove();
