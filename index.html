@@ -1,8 +1,8 @@
-<!doctype html><html lang=zh><meta charset=utf-8><title>花见山 · 三峰巡游</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>花见山 · 三峰巡游</title>
 <style>body{margin:0;background:#abcddd;color:ivory;font:14px "Microsoft Yahei";overflow:hidden}canvas{display:block;touch-action:none}header,footer{position:absolute;pointer-events:none;text-shadow:0 2px 6px #132328}header{top:5%;left:4%;border-left:4px solid #de5739;padding-left:16px;letter-spacing:5px;font: bold 26px serif}small{display:block;font:11px sans-serif;letter-spacing:4px;margin-top:7px}footer{bottom:4%;left:50%;transform:translateX(-50%);background:#14232ccd;padding:11px 21px;border-radius:24px;white-space:nowrap;letter-spacing:1px}</style>
 <div id="notice" style="position:absolute;top:50%;width:100%;text-align:center">正在加载山间参道… 如画面未出现，请用支持 WebGL 的 Edge 或 Chrome 打开并启用硬件加速。</div>
 <style>aside{position:absolute;top:5%;right:3%;background:#132127c9;border-radius:14px;padding:6px;color:white}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:8px 12px;border-radius:10px}button:hover,button.active{background:#ffe6bc;color:#322319}footer{font-size:13px;max-width:94vw;white-space:normal;line-height:1.8;text-align:center}#info{position:absolute;left:4%;bottom:13%;background:#102025bd;padding:10px 15px;border-radius:9px}body.clean :is(header,footer,aside,#info){display:none}</style>
-<header>花见山<small>三峰巡游　/　14</small></header><aside><div id="time"></div><div id="weather"></div><div id="jump"></div><div id="views"></div><div id="floors"></div></aside><div id="info"></div>
+<header>花见山<small>三峰巡游　/　15</small></header><aside><div id="time"></div><div id="weather"></div><div id="jump"></div><div id="views"></div><div id="floors"></div></aside><div id="info"></div>
 <style>
 #guide,#welcome{position:absolute;left:50%;transform:translateX(-50%);width:min(490px,85vw);color:#fff9eb;background:#142629ed;border:1px solid #ffffff25;border-radius:16px;box-shadow:0 9px 34px #10212244;line-height:1.8;padding:15px 20px;z-index:3}
 #welcome{top:23%;pointer-events:none;text-align:center;font-size:15px}#welcome b{font: bold 23px/2 serif;letter-spacing:3px;color:#ffdfaa}
@@ -10,8 +10,35 @@
 body.first #guide{display:block}body.first :is(#jump,#views,#floors,footer,#info){display:none}
 @media(max-width:620px){body.first aside{top:10px;right:8px}body.first header{display:none}#welcome{top:27%}}
 </style>
-<section id="welcome" hidden><b>好久不见，欢迎回到花见山</b><br>第一次来，先一起走过这条参道吧。<br>从山脚到神社二楼约需 4 分钟，沿途可以拖动视角。<br>抵达后即可自由行走、飞行和跳转地点。</section>
-<section id="guide"><div><span id="phase"></span><span id="pct"></span><button id="pause">暂停</button></div><em><i id="bar"></i></em><small>拖动环顾 · P 暂停或继续 · 抵达神社二楼后解锁自由探索</small></section>
+<style>
+body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}#boost,#pad,#actions button{touch-action:none}#guide #boost.active,#actions button.active{background:#f7b362;color:#142629}
+#mobile,#menu,#touchHelp{display:none}
+@media(pointer:coarse),(max-width:800px){
+:root{--left:max(16px,env(safe-area-inset-left));--right:max(16px,env(safe-area-inset-right));--bottom:max(16px,env(safe-area-inset-bottom));--top:max(12px,env(safe-area-inset-top))}
+header,body.first header{display:block;left:var(--left);top:var(--top);font-size:18px;padding-left:9px}header small{font-size:9px;letter-spacing:2px}
+#menu{display:block;position:fixed;right:var(--right);top:var(--top);z-index:9}
+aside,body.first aside{display:none;position:fixed;top:calc(var(--top) + 50px);right:var(--right);width:min(312px,85vw);max-height:calc(100dvh - 95px - var(--top) - var(--bottom));overflow:auto;z-index:8;background:#102426f5;touch-action:pan-y}
+body.open aside{display:block}aside>div{border-bottom:1px solid #ffffff24;padding:4px 0}aside button{min-height:43px;padding:8px 11px}
+body:not(.first) #mobile{display:block}
+#menu,#actions button,#replay{color:white;background:#102629de;border:1px solid #ffffff40;min-height:44px;border-radius:16px;font-size:14px}
+#pad{position:fixed;bottom:var(--bottom);left:var(--left);width:116px;height:116px;border-radius:50%;background:#10262970;border:1px solid #ffffff90;display:grid;place-items:center}
+#knob{background:#fff0d7d9;width:46px;height:46px;border-radius:50%;box-shadow:0 2px 7px #0004;pointer-events:none}
+#actions{display:grid;grid-template-columns:repeat(2,56px);gap:7px;position:fixed;right:var(--right);bottom:var(--bottom)}
+#actions button{padding:6px;min-height:51px}
+#replay{position:fixed;right:var(--right);bottom:calc(var(--bottom) + 118px)}
+#info,footer,#deskHelp{display:none}
+#guide,#welcome{box-sizing:border-box;width:min(460px,94vw);padding:12px;font-size:13px}
+#guide{bottom:var(--bottom)}#guide div{gap:6px;flex-wrap:wrap}#guide #phase{flex:1 0 100%;line-height:1.2}#guide #pct{margin:0 auto 0 0}#guide button{min-height:42px;padding:7px 14px}#guide em{margin:7px 0}#guide #touchHelp{display:block;font-size:12px}
+#welcome{top:28%}#welcome b{font-size:17px}
+@media(max-height:510px){#welcome{top:17%;line-height:1.45;padding:7px}#guide{padding:7px 12px}#guide #phase{flex:1 0 auto}#guide #pct{margin-right:6px}#guide #touchHelp{display:none}#guide em{margin-bottom:1px}}
+}
+</style>
+<button id="menu">☰ 菜单</button>
+<div id="mobile"><div id="pad" aria-label="移动摇杆"><div id="knob"></div></div>
+<button id="replay">自动游览</button><div id="actions"><button id="flyBtn">飞行</button><button id="rise">跳跃</button><button id="runBtn">加速</button><button id="downBtn">下降</button></div></div>
+<section id="welcome" hidden><b>好久不见，欢迎回到花见山</b><br>第一次来，先一起走过这条参道吧。<br>从山脚到神社二楼约需 4 分钟，按住加速约 80 秒。<br>抵达后即可自由行走、飞行和跳转地点。</section>
+<section id="guide"><div><span id="phase"></span><span id="pct"></span><button id="boost">按住加速</button><button id="pause">暂停</button></div><em><i id="bar"></i></em><small id="touchHelp">滑动环顾 · 到神社二楼后可用左侧摇杆自由探索</small><small id="deskHelp">拖动环顾 · 按住 Shift 加速 · P 暂停或继续 · 抵达神社二楼后解锁自由探索</small></section>
 <footer>WASD 行走 · 拖动环顾 · Shift 加速 · 空格跳跃 · F 飞行 · 飞行时空格升 / Q 降 · R 起点 · H 隐藏</footer>
 <script type=module>
 /* Three.js MIT License
@@ -29,8 +56,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
 </script>
 <script type=module>
-const T=window.THREE,s=new T.Scene,c=new T.PerspectiveCamera(67,innerWidth/innerHeight,.15,1550),r=new T.WebGLRenderer({antialias:true});
-document.body.append(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,1.35));onresize=()=>{r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()};onresize();
+const mobile=matchMedia("(pointer:coarse)").matches||innerWidth<=800;const T=window.THREE,s=new T.Scene,c=new T.PerspectiveCamera(67,innerWidth/innerHeight,.15,1550),r=new T.WebGLRenderer({antialias:!mobile});
+document.body.append(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,mobile?1:1.35));onresize=()=>{r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.fov=c.aspect<.9?82:67;c.updateProjectionMatrix()};onresize();
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;
 let seed=331,rand=()=> (seed=seed*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rand()*a.length)],blocks=[],m=new T.Object3D;
 function b(x,y,z,w,h,d,col,rot=0){m.position.set(x,y+h/2,z);m.scale.set(w,h,d);m.rotation.y=rot;m.updateMatrix();blocks.push([m.matrix.clone(),new T.Color(col).multiplyScalar(.86+.21*rand()),col])}
@@ -450,10 +477,14 @@ function precipitation(t){
  drop.count=nr;flake.count=ns;drop.instanceMatrix.needsUpdate=flake.instanceMatrix.needsUpdate=true
 }
 
-let mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),blocks.length);blocks.forEach(([m,k],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,k)});mesh.castShadow=mesh.receiveShadow=true;s.add(mesh);blocks.length=0;
+const tiles=new Map();
+for(let row of blocks){let a=row[0].elements,k=Math.floor(a[12]/72)*100+Math.floor(a[14]/72);if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(row)}
+const mainMat=new T.MeshStandardMaterial();
+for(let rows of tiles.values()){let part=new T.InstancedMesh(new T.BoxGeometry(),mainMat,rows.length);rows.forEach(([M,C],i)=>{part.setMatrixAt(i,M);part.setColorAt(i,C)});part.computeBoundingSphere();part.castShadow=part.receiveShadow=true;s.add(part)}
+tiles.clear();blocks.length=0;
 let cloud=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xfffafa,transparent:true,opacity:.29,depthWrite:false}),140);m.rotation.set(0,0,0);for(let i=0;i<140;i++){m.position.set((i%2?1:-1)*(187+rand()*120),29+rand()*13,rand()*530-265);m.scale.set(23+rand()*59,2+rand()*6,16+rand()*32);m.updateMatrix();cloud.setMatrixAt(i,m.matrix)}s.add(cloud);
 let air=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),410);air.frustumCulled=false;for(let i=0;i<410;i++)air.setColorAt(i,new T.Color(i<110?0xf0ffff:0xffc8d5));s.add(air);
-let hemi=new T.HemisphereLight(0xffffff,0xb7a0bd,1.6),sun=new T.DirectionalLight(0xffffff,2);s.add(hemi,sun,sun.target);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-61,right:61,top:61,bottom:-61,near:1,far:440});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.055;
+let hemi=new T.HemisphereLight(0xffffff,0xb7a0bd,1.6),sun=new T.DirectionalLight(0xffffff,2);s.add(hemi,sun,sun.target);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-61,right:61,top:61,bottom:-61,near:1,far:440});sun.shadow.mapSize.setScalar(mobile?1024:2048);sun.shadow.normalBias=.055;
 let uni={storm:{value:0},high:{value:new T.Color()},low:{value:new T.Color()},dir:{value:new T.Vector3()},night:{value:0}};
 let sky=new T.Mesh(new T.SphereGeometry(1350,40,24),new T.ShaderMaterial({uniforms:uni,side:T.BackSide,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
 uniform vec3 high,low,dir;uniform float night,storm;varying vec3 v;
@@ -491,16 +522,16 @@ function along(d){
 }
 function pauseTour(){paused=!paused;el('pause').textContent=paused?'继续游览':'暂停';el('pause').blur()}
 function finishTour(){
- locked=false;keys={};v=0;auto=fly=false;y=F2+1.85;pitch=.01;yaw=Math.PI;
+ locked=false;clearInput();v=0;auto=fly=false;y=F2+1.85;pitch=.01;yaw=Math.PI;
  try{localStorage.setItem(stamp,'visited')}catch{}
  document.body.classList.remove('first');el('welcome').hidden=false;
- el('welcome').innerHTML='<b>欢迎回来</b><br>已到神社二楼。现在可以自由行走、飞行，或从右上角选择地点。';
- setTimeout(()=>el('welcome').hidden=true,7500)
+ el('welcome').innerHTML='<b>欢迎回来</b><br>已到神社二楼。现在可自由探索，右上角可跳转地点。';
+ if(mobile)el('welcome').innerHTML='<b>已抵达神社二楼</b><br>左手摇杆移动，右手滑动环顾。<br>右上角菜单可切换天气和地点。';setTimeout(()=>el('welcome').hidden=true,5500)
 }
 function tourStep(dt){
  if(!paused&&!document.hidden){
  elapsed+=dt;
- if(elapsed>5)progress=min(total,progress+dt*(progress<dist[N]?3.25:2.55));
+ if(elapsed>5)progress=min(total,progress+dt*((boosted||keys.ShiftLeft||keys.ShiftRight)?3:1)*(progress<dist[N]?3.25:2.55));
  }
  let [X,Z,H]=along(progress),[U,V,J]=along(progress+(progress<dist[N]?6:2.8));
  x=X;z=Z;y=(progress<dist[N]?floorAt(x,z):H)+1.85;v=0;
@@ -510,7 +541,7 @@ function tourStep(dt){
  pitch=progress<dist[N]?clamp((J-H)*.11+.09+.27*clamp(1-abs(progress-dist[634])/36,0,1),-.15,.49):.02+.31*clamp((J-H)/1.4,0,1);
  if(!held&&elapsed>returnIn){turn*=Math.exp(-dt*3);tilt*=Math.exp(-dt*3)}
  let phase=progress<dist[14]?'山脚入口':progress<dist[300]?'鸟居参道':progress<dist[465]?'C 山 · 登山道':progress<dist[583]?'B 山 · 樱花庭院':progress<dist[641]?'山间拱桥':progress<dist[N]?'A 山 · 神社正门':H>F1?'登上二楼':'一楼 · 绕过屏风';
- el('welcome').hidden=elapsed>11;
+ el('welcome').hidden=elapsed>10||progress>10;
  el('phase').textContent=(paused?'已暂停 · ':elapsed<5?'即将出发 · ':'自动游览 · ')+phase;
  el('bar').style.width=progress/total*100+'%';el('pct').textContent=Math.floor(progress/total*100)+'%';
  if(progress>=total)finishTour()
@@ -523,16 +554,62 @@ if(locked){
 }
 
 buttons('weather',['晴天','下雨'],weather);buttons('time',times,light);buttons('jump',['山脚','C 山','B 山','A 山','俯瞰','望远'],go);buttons('views',['游廊','喷泉','殿内','神社全景'],i=>go(i+6));buttons('floors',['二楼','三楼仓库','楼梯口','和室','阳台'],i=>go(i+10));buttons("views",["C 山远眺"],()=>go(15));go(locked?0:9);weather(0);
-onkeydown=e=>{if(locked){if(e.code==="KeyP"&&!e.repeat)pauseTour();if(/^Digit[1-4]$/.test(e.code))light(+e.code.slice(-1)-1);return}keys[e.code]=1;if(e.repeat)return;if(e.code=='KeyF'){fly=!fly;auto=false;v=0}if(e.code=='KeyH')document.body.classList.toggle('clean');if(e.code=='KeyR')go(0);if(e.code=='KeyP'){if(auto)auto=false;else{idx=fly?0:(near(x,z).p?.i||0);if(idx>=N-1)idx=0;y=road[idx].y+1.85;fly=false;auto=true}}if(e.code=='Space'&&!fly&&y<=floorAt(x,z)+1.91)v=6;if(/^Digit[1-4]$/.test(e.code))light(+e.code.slice(-1)-1)};
-onkeyup=e=>keys[e.code]=0;onblur=()=>keys={};r.domElement.onpointermove=e=>{if(locked){if(e.buttons){turn-=e.movementX*.004;tilt=clamp(tilt-e.movementY*.004,-1.1,1.1)}return}if(e.buttons){auto=false;yaw-=e.movementX*.004;pitch=clamp(pitch-e.movementY*.004,-1.5,1.5)}};
-function frame(now){let prevTime=last;let dt=min(.05,(now-last)/1000);last=now;t+=dt;flow(t);let f=(keys.KeyW||0)-(keys.KeyS||0),a=(keys.KeyD||0)-(keys.KeyA||0),speed=(fly?23:3.25)*(keys.ShiftLeft?2.6:1)*dt;if(a||f)auto=false;
+onkeydown=e=>{if(locked){if(e.code==="ShiftLeft"||e.code==="ShiftRight")keys[e.code]=1;if(e.code==="KeyP"&&!e.repeat)pauseTour();if(/^Digit[1-4]$/.test(e.code))light(+e.code.slice(-1)-1);return}keys[e.code]=1;if(e.repeat)return;if(e.code=='KeyF'){fly=!fly;auto=false;v=0}if(e.code=='KeyH')document.body.classList.toggle('clean');if(e.code=='KeyR')go(0);if(e.code=='KeyP'){if(auto)auto=false;else{idx=fly?0:(near(x,z).p?.i||0);if(idx>=N-1)idx=0;y=road[idx].y+1.85;fly=false;auto=true}}if(e.code=='Space'&&!fly&&y<=floorAt(x,z)+1.91)v=6;if(/^Digit[1-4]$/.test(e.code))light(+e.code.slice(-1)-1)};
+let sx=0,sy=0,boosted=false,dragId=null,px=0,py=0;
+const closeMenu=()=>{document.body.classList.remove('open');el('menu').textContent='☰ 菜单'};
+el('menu').onclick=()=>{el('menu').textContent=document.body.classList.toggle('open')?'关闭 ×':'☰ 菜单'};
+for(let id of ['jump','views','floors'])el(id).onclick=closeMenu;
+function press(id,start,end,move){
+ let e=el(id),pointer=null;
+ e.onpointerdown=ev=>{if(pointer!==null)return;ev.preventDefault();pointer=ev.pointerId;e.setPointerCapture(pointer);start(ev)};
+ e.onpointermove=ev=>{if(pointer===ev.pointerId&&move)move(ev)};
+ e.onpointerup=e.onpointercancel=e.onlostpointercapture=ev=>{if(pointer!==ev.pointerId)return;pointer=null;end()}
+}
+function resetPad(){sx=sy=0;el('knob').style.transform=''}
+function stick(ev){
+ if(locked)return;
+ let box=el('pad').getBoundingClientRect(),dx=ev.clientX-box.left-box.width/2,dy=ev.clientY-box.top-box.height/2;
+ let len=hypot(dx,dy);
+ if(len<5){resetPad();return}
+ sx=dx/max(35,len);sy=-dy/max(35,len);el('knob').style.transform='translate('+sx*35+'px,'+(-sy*35)+'px)'
+}
+press('pad',stick,resetPad,stick);
+press('boost',()=>{boosted=true},()=>{boosted=false});
+press('runBtn',()=>{if(!locked)boosted=true},()=>{boosted=false});
+press('rise',()=>{if(!locked)onkeydown({code:'Space'})},()=>keys.Space=0);
+press('downBtn',()=>{if(fly&&!locked)keys.KeyQ=1},()=>keys.KeyQ=0);
+el('flyBtn').onclick=()=>{if(!locked)onkeydown({code:'KeyF'})};
+el('replay').onclick=()=>{if(!locked)onkeydown({code:'KeyP'})};
+function clearInput(){keys={};boosted=false;dragId=null;held=false;resetPad()}
+onkeyup=e=>keys[e.code]=0;onblur=clearInput;
+document.addEventListener('visibilitychange',clearInput);
+const screen3D=r.domElement;
+screen3D.onpointerdown=e=>{closeMenu();if(dragId!==null)return;dragId=e.pointerId;px=e.clientX;py=e.clientY;held=true;screen3D.setPointerCapture(dragId)};
+screen3D.onpointerup=screen3D.onpointercancel=screen3D.onlostpointercapture=e=>{if(e.pointerId===dragId){held=false;returnIn=elapsed+1.4;dragId=null}};
+screen3D.onpointermove=e=>{
+ if(dragId!==e.pointerId)return;
+ let rate=e.pointerType==='touch'?.006:.004,dx=(e.clientX-px)*rate,dy=(e.clientY-py)*rate;px=e.clientX;py=e.clientY;
+ if(locked){turn-=dx;tilt=clamp(tilt-dy,-1.1,1.1)}
+ else{auto=false;yaw-=dx;pitch=clamp(pitch-dy,-1.5,1.5)}
+};
+let uiState='';
+function syncControls(){
+ let fast=!!(boosted||keys.ShiftLeft||keys.ShiftRight),state=[fast,auto,fly,locked].join();
+ if(state===uiState)return;uiState=state;
+ el('boost').classList.toggle('active',fast);el('boost').textContent=fast?'3× 加速中':'按住加速';
+ el('runBtn').classList.toggle('active',fast);el('flyBtn').textContent=fly?'步行':'飞行';el('rise').textContent=fly?'上升':'跳跃';
+ el('downBtn').disabled=!fly;el('downBtn').style.opacity=fly?'1':'.45';
+ el('replay').textContent=auto?'停止游览':'自动游览'
+}
+
+function frame(now){let prevTime=last;let dt=min(.05,(now-last)/1000);last=now;t+=dt;flow(t);let f=sy+(keys.KeyW||0)-(keys.KeyS||0),a=sx+(keys.KeyD||0)-(keys.KeyA||0),speed=(fly?23:3.25)*((boosted||keys.ShiftLeft||keys.ShiftRight)?(auto?3:2.6):1)*dt;if(a||f)auto=false;
 if(locked){tourStep(min(.16,(now-prevTime)/1000))}else{if(auto){idx=min(N,idx+speed);let i=Math.floor(idx),p=road[i],q=road[min(N,i+1)],u=road[min(N,i+9)];x=mix(p.x,q.x,idx-i);z=mix(p.z,q.z,idx-i);if(i<N-1)yaw=Math.atan2(x-u.x,z-u.z);pitch=Math.atan2(u.y-p.y,9)*.82+.12+.32*clamp(1-abs(idx-634)/37,0,1);if(idx>=N)auto=false}
 else{let k=speed/max(1,hypot(a,f)),X=clamp(x+k*(a*cos(yaw)-f*sin(yaw)),-294,294),Z=clamp(z-k*(f*cos(yaw)+a*sin(yaw)),-294,294);if(fly||(!blocked(X,Z)&&floorAt(X,Z)<y-.64)){x=X;z=Z}}
 let base=floorAt(x,z)+1.85;if(!fly&&v<=0&&y-base<.65&&y>base&&abs(x)<54&&abs(z-cz)<45)y=base;if(fly)y=clamp(y+speed*((keys.Space||0)-(keys.KeyQ||0)),base,490);else{v-=dt*16;y+=v*dt;if(y<=base){y=base;v=0}}
 }c.position.set(x,fly?y:mix(c.position.y,y,1-Math.exp(-dt*14)),z);c.rotation.set(clamp(pitch+(locked?tilt:0),-1.48,1.48),yaw+(locked?turn:0),0,'YXZ');sky.position.copy(c.position);if(c.position.distanceTo(sun.target.position)>26)shadow();
 for(let i=0;i<410;i++){if(i<110){let [u,w,h]=falls[i%11];m.position.set(u,((i*1.39+t*14)%h)*-1+h,w-.65);m.scale.set(.24,1.4,.13)}else{let j=i%2;m.position.set((j?25:154)+sin(i*74)*13+sin(t+i), (j?133:5)+((i*1.58+21-t%21)%21),(j?-66:252)+cos(i*41)*12);m.scale.set(.16,.04,.2)}m.updateMatrix();air.setMatrixAt(i,m.matrix)}air.instanceMatrix.needsUpdate=true;air.count=wet?110:410;precipitation(t);
 let loc=near(x,z),inside=abs(x)<49&&abs(z-cz)<37&&!fly;el('info').textContent=(wet?(y-1.85>=132.99?'降雪':'降雨'):'晴天')+'　'+(auto?'自动游览':fly?'飞行':'步行')+'　海拔 '+round(y-1.85)+' m　'+(inside?(y>F3+1?'三楼 · 仓库':y>F2+1?'二楼 · 四间和室':'一楼 · 绕至屏风后上楼'):loc.d<7?'参道 '+loc.p.i+' / '+N+' m':'山野')+'　P 自动游览 / 停止';
-r.render(s,c);requestAnimationFrame(frame)}frame(last);el('notice').remove();
+syncControls();r.render(s,c);requestAnimationFrame(frame)}frame(last);el('notice').remove();
 
 
 
